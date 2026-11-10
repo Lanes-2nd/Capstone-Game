@@ -5,6 +5,7 @@ TagManager:
   serializedVersion: 3
   tags:
   - whatIsGround
+  - Logic
   layers:
   - Default
   - TransparentFX

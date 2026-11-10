@@ -4,11 +4,11 @@ using UnityEngine;
 
 public class PipeMiddle : MonoBehaviour
 {
-    public Flappy_Logic_manager logic;
+    public FlappyLogicManager logic;
     // Start is called before the first frame update
     void Start()
     {
-        logic = GameObject.FindGameObjectWithTag("Logic").GetComponent<Flappy_Logic_manager>();
+        logic = GameObject.FindGameObjectWithTag("Logic").GetComponent<FlappyLogicManager>();
     }
 
     // Update is called once per frame

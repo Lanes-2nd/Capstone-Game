@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
-public class LogicManager : MonoBehaviour
+public class FlappyLogicManager : MonoBehaviour
 {
 
     public int playerScore;
@@ -20,11 +20,11 @@ public class LogicManager : MonoBehaviour
 
     public void restartGame()
     {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        //SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     public void gameOver()
     {
-        gameOverScreen.SetActive(true);
+        //gameOverScreen.SetActive(true);
     }
 }
