@@ -9,6 +9,12 @@ public class PlatformEnemyOne : MonoBehaviour
     public float moveSpeed = 2f;
 
     private bool movingRight = true;
+    private Vector3 startingPosition;
+
+    void Start()
+    {
+        startingPosition = transform.position;
+    }
 
     void Update()
     {
@@ -30,5 +36,11 @@ public class PlatformEnemyOne : MonoBehaviour
         {
             movingRight = !movingRight;
         }
+    }
+
+    public void ResetEnemy()
+    {
+        transform.position = startingPosition;
+        movingRight = true;
     }
 }

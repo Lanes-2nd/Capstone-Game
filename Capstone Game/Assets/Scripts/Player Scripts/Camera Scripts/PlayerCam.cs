@@ -1,8 +1,8 @@
+
 using UnityEngine;
 
 public class PlayerCam : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     public float sensX;
     public float sensY;
 
@@ -16,12 +16,21 @@ public class PlayerCam : MonoBehaviour
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
 
+        // Get the starting rotation from the Inspector.
+        yRotation = orientation.eulerAngles.y;
 
+        xRotation = transform.eulerAngles.x;
+
+        if (xRotation > 180f)
+            xRotation -= 360f;
     }
 
     public void Update()
     {
-        // get mouse input
+        // Don't rotate the camera while using the computer.
+        if (Cursor.lockState != CursorLockMode.Locked)
+            return;
+
         float mouseX = Input.GetAxisRaw("Mouse X") * Time.deltaTime * sensX;
         float mouseY = Input.GetAxisRaw("Mouse Y") * Time.deltaTime * sensY;
 
@@ -30,9 +39,7 @@ public class PlayerCam : MonoBehaviour
         xRotation -= mouseY;
         xRotation = Mathf.Clamp(xRotation, -90f, 90f);
 
-        // rotate cam and orientation
         transform.rotation = Quaternion.Euler(xRotation, yRotation, 0);
         orientation.rotation = Quaternion.Euler(0, yRotation, 0);
-
     }
 }

@@ -1,54 +1,105 @@
+
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class PipeSpawnerScript : MonoBehaviour
 {
     public GameObject pipe;
 
+    [Header("Spawning")]
     public float spawnRate = 2f;
-    private float timer = 0f;
+    public float startDelay = 5f;
+    public float restartDelay = 3f;
 
+    [Header("Pipe Height")]
     public float minY = -10f;
     public float maxY = -3.8f;
 
     public FlappyLogicManager logic;
 
-    void Start()
+    private Coroutine spawnCoroutine;
+    private List<GameObject> spawnedPipes = new List<GameObject>();
+
+    private void OnEnable()
     {
         if (logic == null)
         {
-            logic = GameObject.FindGameObjectWithTag("Logic")
-                .GetComponent<FlappyLogicManager>();
+            GameObject logicObject =
+                GameObject.FindGameObjectWithTag("Logic");
+
+            if (logicObject != null)
+                logic = logicObject.GetComponent<FlappyLogicManager>();
         }
+
+        StartSpawning(startDelay);
     }
 
-    void Update()
+    private void OnDisable()
     {
+        StopSpawning();
+    }
 
-        //if (logic.gameIsOver)
-        //return;
+    public void RestartSpawning()
+    {
+        StopSpawning();
 
-
-        timer += Time.deltaTime;
-
-        if (timer >= spawnRate)
+        foreach (GameObject spawnedPipe in spawnedPipes)
         {
-            spawnPipe();
-            timer = 0f;
+            if (spawnedPipe != null)
+                Destroy(spawnedPipe);
+        }
+
+        spawnedPipes.Clear();
+
+        StartSpawning(restartDelay);
+    }
+
+    void StartSpawning(float delay)
+    {
+        StopSpawning();
+        spawnCoroutine = StartCoroutine(SpawnPipes(delay));
+    }
+
+    void StopSpawning()
+    {
+        if (spawnCoroutine != null)
+        {
+            StopCoroutine(spawnCoroutine);
+            spawnCoroutine = null;
         }
     }
 
-    void spawnPipe()
+    IEnumerator SpawnPipes(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+
+        while (logic != null && !logic.gameIsOver)
+        {
+            SpawnPipe();
+
+            yield return new WaitForSeconds(spawnRate);
+        }
+
+        spawnCoroutine = null;
+    }
+
+    void SpawnPipe()
     {
         float randomY = Random.Range(minY, maxY);
 
-        Instantiate(
-            pipe,
-            new Vector3(
-                transform.position.x,
-                randomY,
-                transform.position.z
-            ),
-            transform.rotation
+        Vector3 spawnPosition = new Vector3(
+            transform.position.x,
+            randomY,
+            transform.position.z
         );
+
+        GameObject newPipe = Instantiate(
+            pipe,
+            spawnPosition,
+            Quaternion.Euler(0f, 0f, 90f)
+        );
+
+        spawnedPipes.Add(newPipe);
     }
 }

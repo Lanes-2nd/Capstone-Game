@@ -17,8 +17,12 @@ public class PipeScoreScript : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (collision.CompareTag("Bird") && !scored)
+        Debug.Log("Something entered the scoring trigger: " + collision.name);
+
+        if (collision.CompareTag("Player") && !scored)
         {
+            Debug.Log("PLAYER SCORED!");
+
             logic.addScore(1);
             scored = true;
         }

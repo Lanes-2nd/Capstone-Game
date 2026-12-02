@@ -5,21 +5,23 @@ TagManager:
   serializedVersion: 3
   tags:
   - whatIsGround
-  - Logic
+  - New tag
+  - Enemy
+  - EnemyProjectile
   layers:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - 
+  - Obstacles
   - Water
   - UI
   - whatIsGround
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
+  - Desktop
+  - FlappyBird
+  - Platformer
+  - Snake
+  - Tower Defense Game
+  - Pong
   - 
   - 
   - 

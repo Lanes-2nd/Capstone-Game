@@ -18,6 +18,12 @@ public class PlatformEnemyShooter : MonoBehaviour
     private bool preparingShot = false;
     private float trackingTimer = 0f;
     private Vector2 targetPosition;
+    private Vector3 startingPosition;
+
+    void Start()
+    {
+        startingPosition = transform.position;
+    }
 
     void Update()
     {
@@ -38,8 +44,6 @@ public class PlatformEnemyShooter : MonoBehaviour
             }
 
             trackingTimer += Time.deltaTime;
-
-            // Keep updating the player's position during the delay
             targetPosition = player.position;
 
             if (trackingTimer >= trackingDelay &&
@@ -53,7 +57,6 @@ public class PlatformEnemyShooter : MonoBehaviour
             return;
         }
 
-        // Player left detection range
         preparingShot = false;
         trackingTimer = 0f;
         shootTimer = 0f;
@@ -94,5 +97,15 @@ public class PlatformEnemyShooter : MonoBehaviour
         );
 
         newProjectile.GetComponent<EnemyProjectileOne>().SetDirection(direction);
+    }
+
+    public void ResetEnemy()
+    {
+        transform.position = startingPosition;
+        movingRight = true;
+        shootTimer = 0f;
+        trackingTimer = 0f;
+        preparingShot = false;
+        targetPosition = Vector2.zero;
     }
 }

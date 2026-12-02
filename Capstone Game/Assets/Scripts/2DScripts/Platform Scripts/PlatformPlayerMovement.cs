@@ -1,10 +1,14 @@
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class PlatformPlayerMovement : MonoBehaviour
 {
     public float moveSpeed = 5f;
+    public float sprintSpeed = 8f;
     public float jumpForce = 10f;
+
+    public float rotationSpeed = 300f;
 
     private Rigidbody2D rb;
     private bool isGrounded;
@@ -28,8 +32,24 @@ public class PlatformPlayerMovement : MonoBehaviour
             move = 1f;
         }
 
-        rb.linearVelocity = new Vector2(move * moveSpeed, rb.linearVelocity.y);
+        // Sprint while holding Shift
+        float currentSpeed = moveSpeed;
 
+        if (Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed)
+        {
+            currentSpeed = sprintSpeed;
+        }
+
+        rb.linearVelocity = new Vector2(move * currentSpeed, rb.linearVelocity.y);
+
+        // Rotate player while moving
+        if (move != 0)
+        {
+            float rotation = -move * rotationSpeed * Time.deltaTime;
+            transform.Rotate(0f, 0f, rotation);
+        }
+
+        // Jump
         if (Keyboard.current.spaceKey.wasPressedThisFrame && isGrounded)
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
