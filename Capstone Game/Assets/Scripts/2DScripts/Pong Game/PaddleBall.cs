@@ -6,16 +6,64 @@ public class PaddleBall : MonoBehaviour
 {
     public Rigidbody2D rb;
 
-    public float ballSpeed = 5f;
-    public float maxBallSpeed = 10f;
-    public float speedIncrease = 0.3f;
+    [Header("Ball Speed")]
+    public float ballSpeed = 8f;
+    public float maxBallSpeed = 14f;
+    public float speedIncrease = 0.5f;
+    public float minimumVerticalSpeed = 3f;
     public float serveDelay = 1f;
 
+    [Header("Stuck Ball Safety")]
+    public float stuckCheckTime = 15f;
+    public float stuckYThreshold = 0.1f;
+
     private Vector3 startingPosition;
+
+    private float previousY;
+    private float stuckTimer;
 
     void Awake()
     {
         startingPosition = transform.position;
+        previousY = transform.position.y;
+    }
+
+    void Update()
+    {
+        // Check whether the ball has stayed at nearly the same Y position.
+        if (Mathf.Abs(transform.position.y - previousY) < stuckYThreshold)
+        {
+            stuckTimer += Time.deltaTime;
+        }
+        else
+        {
+            stuckTimer = 0f;
+        }
+
+        previousY = transform.position.y;
+
+        if (stuckTimer >= stuckCheckTime)
+        {
+            ForceVerticalBounce();
+        }
+    }
+
+    void ForceVerticalBounce()
+    {
+        Vector2 velocity = rb.linearVelocity;
+
+        // Positive Y means bounce upward.
+        // Negative Y means bounce downward.
+        float direction = transform.position.y >= 0 ? 1f : -1f;
+
+        velocity.y = direction * minimumVerticalSpeed;
+
+        rb.linearVelocity = velocity.normalized * ballSpeed;
+
+        stuckTimer = 0f;
+        previousY = transform.position.y;
+
+        Debug.Log("Ball safety bounce activated!");
     }
 
     public void ResetAndServe(Vector2 direction)
@@ -26,6 +74,9 @@ public class PaddleBall : MonoBehaviour
         rb.angularVelocity = 0f;
 
         transform.position = startingPosition;
+
+        stuckTimer = 0f;
+        previousY = transform.position.y;
 
         StartCoroutine(ServeBall(direction));
     }
@@ -39,11 +90,14 @@ public class PaddleBall : MonoBehaviour
 
     void OnCollisionEnter2D(Collision2D collision)
     {
-        // Check if the ball hit a paddle
         if (collision.gameObject.GetComponent<PlayerPaddle>() != null ||
             collision.gameObject.GetComponent<AIPaddle>() != null)
         {
             BounceOffPaddle(collision.transform);
+        }
+        else if (collision.gameObject.GetComponent<PaddleWall>() != null)
+        {
+            BounceOffWall(collision);
         }
     }
 
@@ -62,20 +116,29 @@ public class PaddleBall : MonoBehaviour
 
         Vector2 direction = new Vector2(directionX, hitPosition).normalized;
 
-        ballSpeed = Mathf.Min(
-            ballSpeed + speedIncrease,
-            maxBallSpeed
-        );
+        ballSpeed = Mathf.Min(ballSpeed + speedIncrease, maxBallSpeed);
 
-        rb.linearVelocity = direction * ballSpeed;
+        if (Mathf.Abs(direction.y) < 0.2f)
+            direction.y = direction.y >= 0 ? 0.2f : -0.2f;
+
+        rb.linearVelocity = direction.normalized * ballSpeed;
     }
 
-    public void BounceOffWall()
+    void BounceOffWall(Collision2D collision)
     {
         Vector2 velocity = rb.linearVelocity;
 
         velocity.y = -velocity.y;
 
-        rb.linearVelocity = velocity;
+        if (Mathf.Abs(velocity.y) < minimumVerticalSpeed)
+        {
+            float direction = transform.position.y > collision.transform.position.y
+                ? 1f
+                : -1f;
+
+            velocity.y = direction * minimumVerticalSpeed;
+        }
+
+        rb.linearVelocity = velocity.normalized * ballSpeed;
     }
 }

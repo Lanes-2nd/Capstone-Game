@@ -34,4 +34,9 @@ public class BackgroundScroll : MonoBehaviour
                 Vector3.right * backgroundWidth * 2f;
         }
     }
+
+    public void ResetBackground()
+    {
+        transform.position = startingPosition;
+    }
 }

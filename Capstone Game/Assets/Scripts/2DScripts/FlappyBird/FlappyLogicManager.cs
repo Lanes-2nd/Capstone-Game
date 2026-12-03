@@ -23,6 +23,8 @@ public class FlappyLogicManager : MonoBehaviour
     public Bird_Script bird;
     public PipeSpawnerScript pipeSpawner;
 
+    public BackgroundScroll[] backgrounds;
+
     public bool gameIsOver = false;
 
     private bool hasWon = false;
@@ -127,5 +129,14 @@ public class FlappyLogicManager : MonoBehaviour
 
         if (bird != null)
             bird.ResetBird(bird.restartIntroductionTime);
+
+        if (backgrounds != null)
+        {
+            foreach (BackgroundScroll background in backgrounds)
+            {
+                if (background != null)
+                    background.ResetBackground();
+            }
+        }
     }
 }

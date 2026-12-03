@@ -31,8 +31,10 @@ public class ComputerManager : MonoBehaviour
     [Header("Cameras")]
     public Camera playerCamera;
     public Camera computerCamera;
-    public Camera minigameCamera;
+    public Camera FlappyCamera;
     public Camera platformerCamera;
+    public Camera pongCamera;
+    public Camera snakeCamera;
 
     [Header("Day Settings")]
     public int currentDay = 1;
@@ -117,8 +119,10 @@ public class ComputerManager : MonoBehaviour
         pongSettings.gameObject.SetActive(false);
 
         computerCamera.gameObject.SetActive(false);
-        minigameCamera.gameObject.SetActive(false);
+        FlappyCamera.gameObject.SetActive(false);
         platformerCamera.gameObject.SetActive(false);
+        pongCamera.gameObject.SetActive(false);
+        snakeCamera.gameObject.SetActive(false);
 
         currentMinigame = game;
         currentMinigame.SetActive(true);
@@ -127,9 +131,17 @@ public class ComputerManager : MonoBehaviour
         {
             platformerCamera.gameObject.SetActive(true);
         }
+        else if (game == pongSettings.gameObject)
+        {
+            pongCamera.gameObject.SetActive(true);
+        }
+        else if (game == snakeSettings.gameObject)
+        {
+            snakeCamera.gameObject.SetActive(true);
+        }
         else
         {
-            minigameCamera.gameObject.SetActive(true);
+            FlappyCamera.gameObject.SetActive(true);
         }
     }
 
@@ -213,6 +225,16 @@ public class ComputerManager : MonoBehaviour
         settings.gameButton.interactable = available;
     }
 
+    // TURN OFF ALL MINIGAME CAMERAS
+
+    private void TurnOffMinigameCameras()
+    {
+        FlappyCamera.gameObject.SetActive(false);
+        platformerCamera.gameObject.SetActive(false);
+        pongCamera.gameObject.SetActive(false);
+        snakeCamera.gameObject.SetActive(false);
+    }
+
     // RETURN TO DESKTOP
 
     public void ReturnToDesktop()
@@ -223,12 +245,13 @@ public class ComputerManager : MonoBehaviour
             currentMinigame = null;
         }
 
-        minigameCamera.gameObject.SetActive(false);
-        platformerCamera.gameObject.SetActive(false);
+        TurnOffMinigameCameras();
 
         computerCamera.gameObject.SetActive(true);
         desktop.SetActive(true);
     }
+
+    // EXIT COMPUTER
 
     public void ExitComputer()
     {
@@ -241,8 +264,7 @@ public class ComputerManager : MonoBehaviour
         desktop.SetActive(false);
 
         computerCamera.gameObject.SetActive(false);
-        minigameCamera.gameObject.SetActive(false);
-        platformerCamera.gameObject.SetActive(false);
+        TurnOffMinigameCameras();
 
         playerCamera.gameObject.SetActive(true);
 

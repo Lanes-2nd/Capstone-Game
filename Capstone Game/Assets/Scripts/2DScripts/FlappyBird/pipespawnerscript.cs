@@ -95,10 +95,18 @@ public class PipeSpawnerScript : MonoBehaviour
         );
 
         GameObject newPipe = Instantiate(
-            pipe,
-            spawnPosition,
-            Quaternion.Euler(0f, 0f, 90f)
-        );
+        pipe,
+        spawnPosition,
+        Quaternion.Euler(0f, 0f, 90f)
+);
+
+        PipeScoreScript scoreScript =
+            newPipe.GetComponentInChildren<PipeScoreScript>();
+
+        if (scoreScript != null)
+        {
+            scoreScript.logic = logic;
+        }
 
         spawnedPipes.Add(newPipe);
     }

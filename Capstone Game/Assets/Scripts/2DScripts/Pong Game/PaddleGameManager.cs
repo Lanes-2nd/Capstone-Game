@@ -1,30 +1,86 @@
 
 using UnityEngine;
 using TMPro;
+using System.Collections;
 
 public class PaddleGameManager : MonoBehaviour
 {
+    [Header("References")]
     public PaddleBall ball;
+    public ComputerManager computerManager;
 
+    public Transform playerPaddle;
+    public Transform aiPaddle;
+
+    private Vector3 playerPaddleStart;
+    private Vector3 aiPaddleStart;
+
+    [Header("Score UI")]
     public TMP_Text playerScoreText;
     public TMP_Text aiScoreText;
     public TMP_Text messageText;
 
-    public int winningScore = 5;
+    [Header("Daily Score Requirements")]
+    public int day1Target = 5;
+    public int day2Target = 10;
+    public int day3Target = 15;
+
+    [Header("Win Screen")]
+    public GameObject winScreen;
+    public float winScreenDuration = 3f;
 
     private int playerScore = 0;
     private int aiScore = 0;
 
     public bool gameOver = false;
+    private bool hasWon = false;
 
-    void Start()
+    [Header("Lose Screen")]
+    public float loseRestartDelay = 3f;
+
+
+
+    void OnEnable()
     {
+        playerScore = 0;
+        aiScore = 0;
+        gameOver = false;
+        hasWon = false;
+
         UpdateScore();
 
         if (messageText != null)
             messageText.text = "";
 
-        ball.ResetAndServe(Vector2.right);
+        if (winScreen != null)
+            winScreen.SetActive(false);
+
+        if (ball != null)
+            ball.ResetAndServe(Vector2.right);
+
+        if (playerPaddle != null)
+            playerPaddleStart = playerPaddle.position;
+
+        if (aiPaddle != null)
+            aiPaddleStart = aiPaddle.position;
+    }
+
+    int GetDailyTarget()
+    {
+        if (computerManager == null)
+            return day1Target;
+
+        switch (computerManager.currentDay)
+        {
+            case 1:
+                return day1Target;
+            case 2:
+                return day2Target;
+            case 3:
+                return day3Target;
+            default:
+                return day3Target;
+        }
     }
 
     public void ScorePoint(bool playerScored)
@@ -33,29 +89,31 @@ public class PaddleGameManager : MonoBehaviour
             return;
 
         if (playerScored)
-        {
             playerScore++;
-        }
         else
-        {
             aiScore++;
-        }
 
         UpdateScore();
 
-        if (playerScore >= winningScore)
+        int target = GetDailyTarget();
+
+        if (playerScore >= target)
         {
-            EndGame("YOU WIN!");
+            WinGame();
             return;
         }
 
-        if (aiScore >= winningScore)
+        if (aiScore >= target)
         {
-            EndGame("AI WINS!");
+            gameOver = true;
+
+            if (messageText != null)
+                messageText.text = "AI WINS!";
+
+            StartCoroutine(LoseSequence());
             return;
         }
 
-        // Serve toward the side that lost the point
         Vector2 serveDirection = playerScored
             ? Vector2.right
             : Vector2.left;
@@ -65,20 +123,46 @@ public class PaddleGameManager : MonoBehaviour
 
     void UpdateScore()
     {
-        playerScoreText.text = playerScore.ToString();
-        aiScoreText.text = aiScore.ToString();
+        if (playerScoreText != null)
+            playerScoreText.text = playerScore.ToString();
+
+        if (aiScoreText != null)
+            aiScoreText.text = aiScore.ToString();
     }
 
-    void EndGame(string result)
+    void WinGame()
     {
+        if (hasWon)
+            return;
+
+        hasWon = true;
         gameOver = true;
 
         if (messageText != null)
-            messageText.text = result;
+            messageText.text = "";
+
+        if (winScreen != null)
+            winScreen.SetActive(true);
+
+        if (computerManager != null)
+            computerManager.CompletePong();
+
+        StartCoroutine(WinSequence());
+    }
+
+    IEnumerator WinSequence()
+    {
+        yield return new WaitForSeconds(winScreenDuration);
+
+        if (computerManager != null)
+            computerManager.ReturnToDesktop();
     }
 
     public void RestartGame()
     {
+        if (hasWon)
+            return;
+
         playerScore = 0;
         aiScore = 0;
         gameOver = false;
@@ -88,6 +172,23 @@ public class PaddleGameManager : MonoBehaviour
         if (messageText != null)
             messageText.text = "";
 
-        ball.ResetAndServe(Vector2.right);
+        // Reset player paddle
+        if (playerPaddle != null)
+            playerPaddle.position = playerPaddleStart;
+
+        // Reset AI paddle
+        if (aiPaddle != null)
+            aiPaddle.position = aiPaddleStart;
+
+        // Reset ball
+        if (ball != null)
+            ball.ResetAndServe(Vector2.right);
+    }
+
+    IEnumerator LoseSequence()
+    {
+        yield return new WaitForSeconds(loseRestartDelay);
+
+        RestartGame();
     }
 }

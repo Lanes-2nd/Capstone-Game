@@ -4,27 +4,35 @@ using UnityEngine;
 public class PipeScoreScript : MonoBehaviour
 {
     public FlappyLogicManager logic;
+
     private bool scored = false;
 
-    void Start()
+    private void OnEnable()
     {
+        scored = false;
+
         if (logic == null)
         {
-            logic = GameObject.FindGameObjectWithTag("Logic")
-                .GetComponent<FlappyLogicManager>();
+            GameObject logicObject =
+                GameObject.FindGameObjectWithTag("Logic");
+
+            if (logicObject != null)
+                logic = logicObject.GetComponent<FlappyLogicManager>();
         }
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        Debug.Log("Something entered the scoring trigger: " + collision.name);
+        if (!collision.CompareTag("Player") || scored)
+            return;
 
-        if (collision.CompareTag("Player") && !scored)
+        if (logic == null)
         {
-            Debug.Log("PLAYER SCORED!");
-
-            logic.addScore(1);
-            scored = true;
+            Debug.LogError("Pipe trigger could not find FlappyLogicManager!");
+            return;
         }
+
+        logic.addScore(1);
+        scored = true;
     }
 }

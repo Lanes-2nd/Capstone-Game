@@ -137,6 +137,8 @@ public class SnakeController : MonoBehaviour
     {
         GameObject segment = new GameObject("Snake Segment");
 
+        segment.layer = gameObject.layer;
+
         SpriteRenderer spriteRenderer =
             segment.AddComponent<SpriteRenderer>();
 
